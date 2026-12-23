@@ -1,0 +1,146 @@
+CIE 318 Project 2026 - Antenna azimuth position control system
+Run with MATLAB 25.1.0.2973910 (R2025a) Update 1 on 29-Nov-2026 14:51:22
+
+================ Q2: Subsystem transfer functions ================
+Potentiometer      Kpot = V/(n*pi)          = 3.1831 V/rad
+Feedback pot gain  Kfb  = Kpot*N2/N3         = 3.1831 V/rad
+Preamplifier       K    = design variable
+Power amplifier    Ga(s) = K1/(s+a)          = 150/(s+150)
+Reflected inertia  Jm = Ja + JL(N1/N2)^2     = 0.2500 kg m^2
+Reflected damping  Dm = Da + DL(N1/N2)^2     = 0.1700 N m s/rad
+Motor gain         Km = Kt/(Ra Jm)           = 0.8000
+Motor pole         am = (Dm + Kt Kb/Ra)/Jm   = 1.4800 rad/s
+Motor and load     Gm(s) = Km/(s(s+am))      = 0.8000/(s(s+1.4800))
+Gears              Kg = N1/N2                = 0.2000
+Open-loop TF       G(s) = Kpot*K*Ga*Gm*Kg    = 76.3944 K/(s(s+1.48)(s+150))
+
+================ Q3: Phase-variable state-space models ================
+Power amplifier  Ea(s)/Vp(s) = 150/(s+150)
+  A = -150,  B = 1,  C = 150,  D = 0
+Motor and load   Theta_m(s)/Ea(s) = 0.8000/(s^2 + 1.4800 s)
+  A = [0 1; 0 -1.48],  B = [0; 1],  C = [0.8 0],  D = 0
+Check (max step difference ss vs tf): amplifier 0.00e+00, motor 6.66e-16
+
+================ Q4: Open-loop velocity response ================
+(a) poles at -150 and -1.48; ratio = 101.4 -> first-order like response
+    tau = 1/am = 0.6757 s, Ts ~ 4 tau = 2.7027 s, Tr ~ 2.2 tau = 1.4865 s
+    final value = K1 Km Kg/(a am) = 0.10811 rad/s per volt
+(b) s^2 + 151.48 s + 222.00 :  wn = 14.8997 rad/s,  zeta = 5.0833 (overdamped)
+(c) omega_o(t) = 0.10811 + 0.001077 e^(-150 t) -0.10919 e^(-1.48 t)  rad/s
+(d) x = [omega_m; ea]:  A = [-1.48 0.80; 0 -150],  B = [0; 150],  C = [0.2 0],  D = 0
+(e) simulation: final 0.10811 rad/s, Tr = 1.4846 s, Ts(2%) = 2.6500 s
+    max |tf - analytical| = 9.59e-15, max |tf - state space| = 1.17e-14
+    max |tf - first-order prediction| = 1.02e-03 rad/s
+   figure saved: antenna/results/plots/Q4e_open_loop_velocity.png
+
+================ Q5: Closed-loop response ================
+(a) T(s) = 76.3944 K / (s^3 + 151.48 s^2 + 222.00 s + 76.3944 K)
+(b) G2(s) = 0.5093 K/(s(s+1.48)); K = 1000 -> T(s) = 509.30/(s^2 + 1.48 s + 509.30)
+    wn = 22.5676 rad/s, zeta = 0.03279
+    formulas  : Tp = 0.1393 s, OS = 90.21 %, Ts = 5.4054 s
+    simulation: Tp = 0.1395 s, OS = 90.21 %, Ts = 5.1729 s
+    full 3rd-order model at K = 1000: poles = [-153.3 0.9016+22.31i 0.9016-22.31i] -> UNSTABLE
+   figure saved: antenna/results/plots/Q5b_simplified_K1000.png
+(c) zeta = 0.5912, wn = 1.2518 rad/s, K = 3.0767
+    simplified model: OS = 10.00 %, Tp = 3.112 s, Ts = 4.734 s
+    full model      : OS = 10.25 %, Tp = 3.107 s, Ts = 4.734 s
+   figure saved: antenna/results/plots/Q5c_K_for_10pct_OS.png
+
+================ Q6: Stability range ================
+Routh table:
+  s^3 | 1                          222.00
+  s^2 | 151.48                     76.3944 K
+  s^1 | (33628.56 - 76.3944 K)/151.48    0
+  s^0 | 76.3944 K
+Stable for 0 < K < 440.1968; at K = Kmax the poles are at s = +/- j14.8997 rad/s
+  K =   220.10 : max real part of poles = -0.36638
+  K =   439.76 : max real part of poles = -0.00073
+  K =   440.64 : max real part of poles = +0.00073
+  K =   484.22 : max real part of poles = +0.07244
+   figure saved: antenna/results/plots/Q6_root_locus_full.png
+   figure saved: antenna/results/plots/Q6_stability_step_test.png
+
+================ Q7: Steady-state error ================
+Kv = 0.34412 K ; for e_ramp = 0.10 -> Kv = 10.0 -> K = 29.0597
+Closed-loop poles at K = 29.060: [-150.1 -0.6902+3.783i -0.6902-3.783i] (stable)
+Simulated ramp error at t = 20 s: 0.10000 rad (theory 0.10000)
+Step error at t = 20 s: 1.03e-06 (type 1 system)
+Step response at this K: OS = 56.4 %, Ts = 5.24 s
+   figure saved: antenna/results/plots/Q7_ramp_error.png
+
+================ Q8: Root locus design for 25 % OS ================
+Asymptotes: centroid -50.493, angles 60, 180, 300 deg
+Breakaway point s = -0.7382 at K = 1.0699
+zeta = 0.4037 (line at 66.19 deg from the negative real axis)
+Root locus crosses the zeta line at s = -0.7290 +/- j1.6521
+Gain from magnitude condition: K = 6.4037
+Closed-loop poles: [-150.02 -0.72902+1.6521i -0.72902-1.6521i]
+2nd-order estimate: Tp = 1.9016 s, Ts = 5.4868 s, OS = 25 %
+Simulation        : Tp = 1.9085 s, Ts = 4.6630 s, OS = 25.00 %, Tr = 0.8138 s
+Velocity constant at this gain: Kv = 2.2036 (ramp error 0.4538)
+   figure saved: antenna/results/plots/Q8_root_locus_zoom.png
+   figure saved: antenna/results/plots/Q8_step_response.png
+
+================ Q9a: Lag-lead design by hand ================
+Step 1  uncompensated (25% OS): K = 6.404, poles -0.729 +/- j1.652, Ts = 5.49 s, Kv = 2.204
+Step 2  zeta = 0.4037, sigma = 4/Ts = 2.00, wd = sigma*tan(acos(zeta)) = 4.5324, wn = 4.9540
+        desired poles s_d = -2.00 +/- j4.5324
+        required improvement: speed x2.74, Kv x9.08 -> lag-lead compensator
+Step 3  pole angles at s_d: from 0: 113.810 deg, from -1.48: 96.545 deg, from -150: 1.754 deg
+        sum = 212.110 deg -> the lead network must add 32.110 deg
+Step 4  lead zero at -1.48 (cancels motor pole); lead pole angle = 180 - (113.810 + 1.754) = 64.435 deg
+        lead pole: pc = sigma + wd/tan(theta_p) = 4.1681
+        gain from magnitude condition: K = |s_d||s_d+4.1681||s_d+150|/76.3944 = 48.2427
+        Kv after lead = c K/(a pc) = 5.8947
+Step 5  Kv ratio needed = 20.0/5.8947 = 3.3929
+        lag zero at -0.10, lag pole at -0.02947
+        lag effect at s_d: angle -0.754 deg, magnitude 0.9944 (small)
+Result  Gc(s) = 48.243 (s+1.48)(s+0.10) / ((s+4.1681)(s+0.02947))
+Check   closed-loop poles: [-150.2 -1.964+4.516i -1.964-4.516i -0.1012]
+        OS = 26.94 %, Tp = 0.702 s, Ts = 2.305 s, Tr = 0.293 s, Kv = 20.000
+
+================ Q9b: Refined design (sisotool) ================
+Gc(s) = 42.00 (s+1.48)(s+0.05) / ((s+4.20)(s+0.0127))
+                 OS(%)   Tp(s)   Ts(s)   Tr(s)    Kv      PM(deg)  GM(dB)
+Uncompensated    25.00   1.909   4.663   0.814   2.204
+Hand design      26.94   0.702   2.305   0.293  20.000    42.44    28.20
+sisotool design  22.70   0.765   1.773   0.328  20.051    45.98    29.54
+Closed-loop poles (sisotool design): [-150.1 -2.008+4.145i -2.008-4.145i -0.05037]
+Closed-loop zeros (sisotool design): -0.05
+   figure saved: antenna/results/plots/Q9b_root_locus_compensated.png
+   figure saved: antenna/results/plots/Q9b_bode_loop.png
+
+================ Q9c: Closed-loop simulation ================
+Final design: OS = 22.70 %, Tp = 0.765 s, Ts = 1.773 s, Tr = 0.328 s
+Control signal vp: initial 133.51 V, max |vp| = 133.69 V, final -0.0017 V
+Armature voltage ea: max |ea| = 124.00 V
+Hand design: max |vp| = 153.56 V, max |ea| = 142.56 V
+Uncompensated (K = 6.404): max |vp| = 20.38 V
+   figure saved: antenna/results/plots/Q9c_setpoint_control_output.png
+   figure saved: antenna/results/plots/Q9c_control_signal_zoom.png
+   figure saved: antenna/results/plots/Q9_step_comparison.png
+Ramp error at t = 150 s: compensated 0.0500 rad (1/Kv = 0.0499), uncompensated 0.4538 rad (1/Kv = 0.4538)
+Compensated ramp error at t = 20, 40, 80 s: 0.1038, 0.0695, 0.0525 rad
+   figure saved: antenna/results/plots/Q9_ramp_error_Kv.png
+   data saved: antenna/results/data/Q9c_closed_loop_response.csv
+
+All results saved to antenna/results/data/all_results.mat
+Saved antenna/simulink/Antenna_OL_Velocity.slx
+Saved antenna/simulink/Antenna_CL_Model.slx
+Simulink validation run on 29-Nov-2026 14:52:01, MATLAB 25.1.0.2973910 (R2025a) Update 1
+
+Open loop (Q4e): max |Simulink - MATLAB| = 2.578e-06 rad/s (final 0.10804 vs 0.10804)
+Final lag-lead design (Q9b/c):
+   max |theta_o Simulink - MATLAB| = 1.848e-06 rad
+   max |vp Simulink - MATLAB|      = 1.103e-04 V (after t = 1 ms)
+   Simulink: OS = 22.70 %, Tp = 0.765 s, Ts = 1.773 s
+   MATLAB  : OS = 22.70 %, Tp = 0.765 s, Ts = 1.773 s
+
+Uncompensated K for 25% OS (Q8):
+   max |theta_o Simulink - MATLAB| = 3.023e-07 rad
+   max |vp Simulink - MATLAB|      = 6.162e-06 V (after t = 1 ms)
+   Simulink: OS = 25.00 %, Tp = 1.909 s, Ts = 4.663 s
+   MATLAB  : OS = 25.00 %, Tp = 1.909 s, Ts = 4.663 s
+
+   figure saved: antenna/results/validation/simulink_vs_matlab.png
+Validation log: antenna/results/validation/simulink_validation.txt
