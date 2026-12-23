@@ -1,0 +1,53 @@
+# Run the whole project and compare it with the numbers in the reports.
+name: Check results
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "docs/**", "reports/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  matlab:
+    name: MATLAB, ${{ matrix.part }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [antenna, motor]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: matlab-actions/setup-matlab@v3
+        with:
+          release: R2025a
+          products: Control_System_Toolbox Simulink
+      - uses: matlab-actions/run-command@v3
+        with:
+          command: addpath('tests'); check_results ${{ matrix.part }}
+
+  python:
+    name: Python, independent recalculation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy scipy control
+      - run: python tests/independent_check.py
+
+  arduino:
+    name: Arduino sketches
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/compile-sketches@v1
+        with:
+          fqbn: arduino:avr:uno
+          sketch-paths: |
+            - motor/arduino/speed_lab
+            - motor/arduino/encoder_check
