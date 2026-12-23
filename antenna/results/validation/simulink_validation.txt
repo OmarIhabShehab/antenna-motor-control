@@ -1,0 +1,15 @@
+Simulink validation run on 29-Nov-2026 14:52:01, MATLAB 25.1.0.2973910 (R2025a) Update 1
+
+Open loop (Q4e): max |Simulink - MATLAB| = 2.578e-06 rad/s (final 0.10804 vs 0.10804)
+Final lag-lead design (Q9b/c):
+   max |theta_o Simulink - MATLAB| = 1.848e-06 rad
+   max |vp Simulink - MATLAB|      = 1.103e-04 V (after t = 1 ms)
+   Simulink: OS = 22.70 %, Tp = 0.765 s, Ts = 1.773 s
+   MATLAB  : OS = 22.70 %, Tp = 0.765 s, Ts = 1.773 s
+
+Uncompensated K for 25% OS (Q8):
+   max |theta_o Simulink - MATLAB| = 3.023e-07 rad
+   max |vp Simulink - MATLAB|      = 6.162e-06 V (after t = 1 ms)
+   Simulink: OS = 25.00 %, Tp = 1.909 s, Ts = 4.663 s
+   MATLAB  : OS = 25.00 %, Tp = 1.909 s, Ts = 4.663 s
+
