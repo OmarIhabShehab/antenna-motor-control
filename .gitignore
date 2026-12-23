@@ -1,0 +1,10 @@
+# made by MATLAB and Simulink
+slprj/
+*.slxc
+*.slx.autosave
+*.asv
+motor/data/demo/
+motor/results/demo/
+motor/results/bonus_log.txt
+motor/data/cio_last_baud.txt
+__pycache__/
