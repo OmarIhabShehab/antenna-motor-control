@@ -1,0 +1,10 @@
+Q2  Kpot = 3.1831  Jm = 0.250  Dm = 0.170  Km = 0.8000  am = 1.4800  Kg = 0.20  c = 76.3944
+Q4  wn = 14.8997 rad/s  zeta = 5.0833  final value = 0.10811 rad/s per V
+Q5b wn = 22.5676  zeta = 0.03279  sim: OS = 90.21 %  Tp = 0.1395 s  Ts = 5.173 s
+    full model poles at K = 1000: [-153.283 +0.j       0.902+22.306j    0.902-22.306j]
+Q5c K = 3.0767
+Q6  Kmax = 440.1968  w = 14.8997 rad/s
+Q7  K for e_ramp = 0.1: 29.0597
+Q8  s = -0.7290 + j1.6521  K = 6.4037  sim: OS = 25.00 %  Tp = 1.909 s  Ts = 4.663 s
+Q9  hand : OS = 26.94 %  Tp = 0.702 s  Ts = 2.305 s  Kv = 20.002  PM = 42.44 deg  GM = 28.20 dB
+Q9  final: OS = 22.70 %  Tp = 0.765 s  Ts = 1.774 s  Kv = 20.051  PM = 45.98 deg  GM = 29.54 dB
