@@ -123,4 +123,4 @@ The reports use the original folder names, for example `02_MATLAB` for `antenna/
 
 Control Systems (CIE 318), Zewail City, Fall 2026.
 
-Mohamed Tamer, Omar Ihab, Mazen Adel and Omar Elsayed.
+[Mohamed Tamer](https://github.com/MohamedO6), Omar Ihab, Mazen Adel and Omar Elsayed.
